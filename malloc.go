@@ -43,7 +43,12 @@ func (a *arena) Alloc(length uintptr) unsafe.Pointer {
 		panic(fmt.Sprintf("can't allocate something that big (%d bytes)", length))
 	}
 	if length == 0 {
-		panic("can't allocate zero bytes")
+		// Return a valid, non-nil pointer without consuming any
+		// arena space.
+		if len(a.slabs) == 0 {
+			a.grow()
+		}
+		return unsafe.Pointer(*(**struct{})(unsafe.Pointer(&a.next)))
 	}
 
 	length = (length + 7) &^ 7 // round up to nearest multiple of 8
