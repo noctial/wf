@@ -345,6 +345,9 @@ func toValue0(a *arena, v interface{}, ftype reflect.Type) (typ dataType, val ui
 				val = uintptr(unsafe.Pointer(toBytes(a, b16[:])))
 			}
 		case netip.Prefix:
+			if !m.IsValid() {
+				return 0, 0, fmt.Errorf("invalid Prefix %v", m)
+			}
 			if m.Addr().Is4() {
 				typ = dataTypeV4AddrMask
 				val = uintptr(unsafe.Pointer(toFwpV4AddrAndMask(a, m)))
@@ -454,8 +457,8 @@ func toUint16(a *arena, s string) *uint16 {
 
 	var sl []uint16
 	sh := (*reflect.SliceHeader)(unsafe.Pointer(&sl))
-	sh.Cap = len(s)
-	sh.Len = len(s)
+	sh.Cap = len(n)
+	sh.Len = len(n)
 	sh.Data = uintptr(ret)
 
 	copy(sl, n)
