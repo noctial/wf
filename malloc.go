@@ -45,6 +45,9 @@ func (a *arena) Alloc(length uintptr) unsafe.Pointer {
 	if length == 0 {
 		panic("can't allocate zero bytes")
 	}
+
+	length = (length + 7) &^ 7 // round up to nearest multiple of 8
+
 	if length > a.remaining {
 		a.grow()
 	}
