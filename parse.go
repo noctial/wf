@@ -417,6 +417,9 @@ func parseSecurityDescriptor(v *uintptr) (*windows.SECURITY_DESCRIPTOR, error) {
 	// The security descriptor is embedded in the API response as
 	// a byte slice.
 	bb := fromByteBlob(*(**fwpByteBlob)(unsafe.Pointer(v)))
+	if len(bb) == 0 {
+		return nil, errors.New("empty security descriptor")
+	}
 	relSD := (*windows.SECURITY_DESCRIPTOR)(unsafe.Pointer(&bb[0]))
 	return relSD, nil
 }
